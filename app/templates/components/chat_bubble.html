@@ -1,0 +1,25 @@
+<article
+  class="message-row message-row-{{ message.role }}"
+  {% if message.id is defined %}
+    id="chat-message-{{ message.id }}"
+    data-message-id="{{ message.id }}"
+  {% endif %}
+>
+  <div class="message-bubble message-bubble-{{ message.role }}">
+    <div class="message-label">
+      <strong>{% if message.role == 'assistant' %}Учитель{% else %}Ты{% endif %}</strong>
+      <time datetime="{{ message.created_at.isoformat() }}" data-utc-time="{{ message.created_at.isoformat() }}">{{ message.created_at.strftime('%H:%M') }} UTC</time>
+    </div>
+    <div data-i18n-skip class="message-content {% if message.role == 'assistant' %}markdown-body{% else %}message-content-user{% endif %}">
+      {{ message.rendered_html | safe }}
+    </div>
+    {% if message.role == 'assistant' %}
+      {% for block in message.code_blocks %}
+        <div class="chat-code-action" data-code-block-index="{{ loop.index0 }}">
+          <script type="application/json" data-chat-code>{{ block.code | tojson }}</script>
+          <button type="button" class="btn btn-secondary" data-chat-load-code>В редактор{% if message.code_blocks | length > 1 %} · {{ loop.index }}{% endif %}</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</article>

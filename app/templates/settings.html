@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="container page-header">
+    <div>
+      <span class="eyebrow">Настройки</span>
+      <h1>Параметры ученика и Ollama</h1>
+      <p class="page-subtitle">
+        Здесь можно поменять имя, цель обучения, модель Ollama и проверить подключение понятной кнопкой.
+      </p>
+    </div>
+  </section>
+
+  <section class="container two-column">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Профиль ученика</h2>
+          <p class="panel-subtitle">Эти данные помогают AI объяснять материал в нужной форме.</p>
+        </div>
+      </div>
+
+      <form id="settings-form" class="form-grid">
+        <div>
+          <label class="label" for="student-name">Имя ученика</label>
+          <input id="student-name" name="student_name" class="input" type="text" value="{{ settings_data.student_name }}" />
+        </div>
+
+        <div>
+          <label class="label" for="student-level">Уровень</label>
+          <input id="student-level" name="student_level" class="input" type="text" value="{{ settings_data.student_level }}" />
+        </div>
+
+        <div class="full-width">
+          <label class="label" for="learning-goal">Цель обучения</label>
+          <textarea id="learning-goal" name="learning_goal" class="textarea" rows="4" data-autoresize><span data-i18n-skip>{{ settings_data.learning_goal }}</span></textarea>
+        </div>
+
+        <div class="full-width">
+          {% set model_picker_id = "settings-model-picker" %}
+          {% include "components/model_picker.html" %}
+        </div>
+
+        <div class="full-width">
+          <label class="label" for="ollama-base-url">Base URL Ollama</label>
+          <input id="ollama-base-url" name="ollama_base_url" class="input" type="text" value="{{ settings_data.ollama_base_url }}" />
+        </div>
+
+        <div>
+          <label class="label" for="temperature">Температура</label>
+          <input
+            id="temperature"
+            name="temperature"
+            class="input"
+            type="number"
+            min="0"
+            max="1"
+            step="0.1"
+            value="{{ settings_data.temperature }}"
+          />
+        </div>
+
+        <div>
+          <label class="label" for="max-tokens">Максимум токенов</label>
+          <input
+            id="max-tokens"
+            name="max_tokens"
+            class="input"
+            type="number"
+            min="100"
+            max="4000"
+            step="50"
+            value="{{ settings_data.max_tokens }}"
+          />
+        </div>
+
+        <label class="checkbox-row full-width" for="very-simple-mode">
+          <input
+            id="very-simple-mode"
+            name="very_simple_mode"
+            type="checkbox"
+            {% if settings_data.very_simple_mode %}checked{% endif %}
+          />
+          <span>
+            <strong>Very simple mode</strong>
+            <small>Делать ответы еще проще и мягче.</small>
+          </span>
+        </label>
+
+        <div class="form-actions">
+          <button id="save-settings-button" class="btn btn-primary" type="submit">Сохранить</button>
+          <button id="test-ollama-button" class="btn btn-secondary" type="button">Тест подключения к Ollama</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="stack-column">
+      <div class="panel settings-visual-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Живой профиль</h2>
+            <p class="panel-subtitle">Быстрый визуальный preview того, как сейчас настроен учитель.</p>
+          </div>
+        </div>
+
+        <div class="settings-identity-card">
+          <div class="settings-avatar">Py</div>
+          <div class="settings-identity-copy">
+            <strong data-i18n-skip id="settings-preview-name"><span data-i18n-skip>{{ settings_data.student_name }}</span></strong>
+            <p data-i18n-skip id="settings-preview-level"><span data-i18n-skip>{{ settings_data.student_level }}</span></p>
+          </div>
+          <span id="settings-preview-simple" class="badge {% if settings_data.very_simple_mode %}badge-level{% else %}badge-topic{% endif %}">
+            {% if settings_data.very_simple_mode %}Very simple on{% else %}Standard mode{% endif %}
+          </span>
+        </div>
+
+        <div class="settings-meter-grid">
+          <article class="settings-meter-card">
+            <span class="metric-label">Температура</span>
+            <strong id="settings-temperature-value" class="settings-meter-value">{{ '%.1f'|format(settings_data.temperature) }}</strong>
+            <div class="settings-meter-track">
+              <span
+                id="settings-temperature-fill"
+                class="settings-meter-fill"
+                style="width: {{ settings_data.temperature * 100 }}%;"
+              ></span>
+            </div>
+            <p class="muted">Ниже — стабильнее, выше — свободнее формулировки.</p>
+          </article>
+
+          <article class="settings-meter-card">
+            <span class="metric-label">Макс. токены</span>
+            <strong id="settings-max-tokens-value" class="settings-meter-value">{{ settings_data.max_tokens }}</strong>
+            <div class="settings-meter-track">
+              <span
+                id="settings-max-tokens-fill"
+                class="settings-meter-fill settings-meter-fill-accent"
+                style="width: {{ (settings_data.max_tokens / 4000) * 100 }}%;"
+              ></span>
+            </div>
+            <p class="muted">Чем больше лимит, тем подробнее ответ учителя.</p>
+          </article>
+        </div>
+
+        <div class="settings-goal-card">
+          <span class="detail-label">Цель обучения</span>
+          <p data-i18n-skip id="settings-preview-goal"><span data-i18n-skip>{{ settings_data.learning_goal }}</span></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Статус подключения</h2>
+            <p class="panel-subtitle">Проверка покажет понятный статус и подскажет следующий шаг.</p>
+          </div>
+        </div>
+        <div class="settings-status-strip" aria-hidden="true">
+          <span id="ollama-service-pill" class="mini-pill">Ollama: неизвестно</span>
+          <span id="ollama-model-pill" class="mini-pill">Модель: неизвестно</span>
+        </div>
+        <div id="ollama-status-box" class="status-box">
+          <p class="muted">Нажми кнопку теста, чтобы проверить подключение.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Полезно помнить</h2>
+            <p class="panel-subtitle">Короткая памятка для локального запуска.</p>
+          </div>
+        </div>
+        <ul class="list-clean">
+          <li>Сначала запусти `ollama serve`.</li>
+          <li>Если модели нет, выполни `ollama pull qwen3-coder:30b`.</li>
+          <li>Если меняешь CSS, не забудь `npm run build:css`.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', path='js/model_picker.js') }}?v={{ asset_version('js/model_picker.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/settings.js') }}?v={{ asset_version('js/settings.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,9 @@
+<label class="language-picker">
+  <span class="sr-only">Язык интерфейса и ответов</span>
+  <span aria-hidden="true">🌐</span>
+  <select data-language-select aria-label="Язык интерфейса и ответов">
+    <option value="ru" {% if ui_language == "ru" %}selected{% endif %} data-i18n-skip>Русский</option>
+    <option value="kk" {% if ui_language == "kk" %}selected{% endif %} data-i18n-skip>Қазақша</option>
+    <option value="en" {% if ui_language == "en" %}selected{% endif %} data-i18n-skip>English</option>
+  </select>
+</label>

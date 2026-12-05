@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set current_exercise = recent_exercises[0] if recent_exercises else None %}
+  <section class="container page-header">
+    <div>
+      <span class="eyebrow">Мини-упражнения</span>
+      <h1>Практика по Python</h1>
+      <p class="page-subtitle">
+        Сгенерируй маленькое задание по нужной теме, напиши решение и получи мягкую проверку.
+      </p>
+    </div>
+  </section>
+
+  <section class="container practice-visual-grid">
+    <div class="practice-flow">
+      <div class="workflow-step workflow-step-active">
+        <span class="workflow-step-index">1</span>
+        <div>
+          <strong>Сгенерируй</strong>
+          <p>Выбери тему и сложность для короткой задачи.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">2</span>
+        <div>
+          <strong>Реши</strong>
+          <p>Напиши даже черновик, не обязательно идеальный.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">3</span>
+        <div>
+          <strong>Проверь</strong>
+          <p>Получи мягкий разбор и следующий шаг.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">4</span>
+        <div>
+          <strong>Повтори</strong>
+          <p>Сразу попробуй ещё одну маленькую задачу.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel practice-snapshot-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Снимок практики</h2>
+          <p class="panel-subtitle">Наглядный статус текущей задачи и проверки.</p>
+        </div>
+      </div>
+
+      <div class="practice-snapshot-card">
+        <div class="practice-snapshot-top">
+          <span {% if current_exercise %}data-i18n-skip{% endif %} id="practice-topic-pill" class="badge badge-topic">{{ current_exercise.topic if current_exercise else 'Без темы' }}</span>
+          <span {% if current_exercise %}data-i18n-skip{% endif %} id="practice-difficulty-pill" class="badge badge-level">{{ current_exercise.difficulty if current_exercise else 'Без сложности' }}</span>
+        </div>
+        <strong {% if current_exercise %}data-i18n-skip{% endif %} id="practice-title">{{ current_exercise.title if current_exercise else 'Сначала сгенерируй упражнение' }}</strong>
+        <p id="practice-summary" class="muted">
+          {% if current_exercise %}
+            Задача загружена. Напиши решение и отправь его на проверку.
+          {% else %}
+            Здесь появится визуальная сводка после генерации или открытия упражнения.
+          {% endif %}
+        </p>
+
+        <div class="practice-difficulty-meter">
+          <span class="detail-label">Оценка сложности</span>
+          <div class="settings-meter-track">
+            <span
+              id="practice-difficulty-fill"
+              class="settings-meter-fill settings-meter-fill-accent"
+              style="width: {% if current_exercise and current_exercise.difficulty == 'Средне' %}64{% elif current_exercise and current_exercise.difficulty == 'Чуть сложнее' %}88{% elif current_exercise %}38{% else %}0{% endif %}%;"
+            ></span>
+          </div>
+        </div>
+
+        <div id="practice-feedback-state" class="status-box">
+          <strong>Ожидаю решение</strong>
+          <p>После проверки здесь появится наглядный статус результата.</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="container two-column">
+    <div class="stack-column">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Сгенерировать упражнение</h2>
+            <p class="panel-subtitle">Лучше выбирать одну тему и короткую сложность.</p>
+          </div>
+        </div>
+
+        <form id="exercise-generate-form" class="form-grid">
+          <div>
+            <label class="label" for="exercise-topic">Тема</label>
+            <input
+              id="exercise-topic"
+              name="topic"
+              class="input"
+              type="text"
+              maxlength="100"
+              value="Основы Python"
+              placeholder="Например: циклы, строки, input"
+            />
+          </div>
+          <div>
+            <label class="label" for="exercise-difficulty">Сложность</label>
+            <select id="exercise-difficulty" name="difficulty" class="input">
+              <option value="Легко">Легко</option>
+              <option value="Средне">Средне</option>
+              <option value="Чуть сложнее">Чуть сложнее</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button id="generate-exercise-button" class="btn btn-primary" type="submit">
+              Сгенерировать
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="exercise-card" class="panel {% if not current_exercise %}hidden{% endif %}">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Текущее упражнение</h2>
+            <p class="panel-subtitle">Сначала прочитай задание, потом напиши решение ниже.</p>
+          </div>
+        </div>
+        <input id="exercise-id" type="hidden" value="{{ current_exercise.id if current_exercise else '' }}" />
+        <div class="exercise-meta">
+          <span {% if current_exercise %}data-i18n-skip{% endif %} id="exercise-topic-badge" class="badge badge-topic">{{ current_exercise.topic if current_exercise else '' }}</span>
+          <span {% if current_exercise %}data-i18n-skip{% endif %} id="exercise-difficulty-badge" class="badge badge-level">{{ current_exercise.difficulty if current_exercise else '' }}</span>
+        </div>
+        <h3 {% if current_exercise %}data-i18n-skip{% endif %} id="exercise-title" class="exercise-title">{{ current_exercise.title if current_exercise else '' }}</h3>
+        <div id="exercise-description" class="rich-output">
+          {% if current_exercise %}
+            <p><span data-i18n-skip>{{ current_exercise.description }}</span></p>
+          {% endif %}
+        </div>
+        <div class="hint-box">
+          <span class="detail-label">Мягкая подсказка</span>
+          <p {% if current_exercise %}data-i18n-skip{% endif %} id="exercise-hint">{{ current_exercise.hint if current_exercise else '' }}</p>
+        </div>
+      </div>
+
+      <div id="exercise-empty" class="{% if current_exercise %}hidden{% endif %}">
+        {% set title = "Пока нет упражнения" %}
+        {% set description = "Выбери тему и нажми «Сгенерировать», чтобы получить маленькую задачу." %}
+        {% include "components/empty_state.html" %}
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Твое решение</h2>
+            <p class="panel-subtitle">Можно написать даже неполный вариант. Учитель подскажет мягко.</p>
+          </div>
+        </div>
+        <form id="exercise-check-form">
+          <label class="label" for="exercise-solution">Решение на Python</label>
+          <textarea
+            id="exercise-solution"
+            class="textarea code-textarea"
+            rows="12"
+            maxlength="12000"
+            placeholder="Напиши решение здесь"
+            data-autoresize
+          ></textarea>
+          <div class="form-actions">
+            <button id="check-exercise-button" class="btn btn-secondary" type="submit">
+              Проверить решение
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Проверка</h2>
+            <p class="panel-subtitle">Разбор появится здесь после проверки.</p>
+          </div>
+        </div>
+        <div id="exercise-feedback" class="rich-output">
+          {% set title = "Пока нет проверки" %}
+          {% set description = "Сначала сгенерируй упражнение или выбери одно из последних, затем отправь решение." %}
+          {% include "components/empty_state.html" %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel sidebar-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Последние упражнения</h2>
+          <p class="panel-subtitle">Их можно заново открыть прямо на этой странице.</p>
+        </div>
+      </div>
+      <div id="recent-exercises-list" class="recent-list">
+        {% for exercise in recent_exercises %}
+          <button
+            type="button"
+            class="recent-card"
+            data-exercise-id="{{ exercise.id }}"
+            data-title="{{ exercise.title }}"
+            data-description="{{ exercise.description }}"
+            data-difficulty="{{ exercise.difficulty }}"
+            data-topic="{{ exercise.topic }}"
+            data-hint="{{ exercise.hint }}"
+            data-difficulty-width="{% if exercise.difficulty == 'Средне' %}64{% elif exercise.difficulty == 'Чуть сложнее' %}88{% else %}38{% endif %}"
+          >
+            <span class="badge badge-topic"><span data-i18n-skip>{{ exercise.topic }}</span></span>
+            <strong><span data-i18n-skip>{{ exercise.title }}</span></strong>
+            <span class="muted"><span data-i18n-skip>{{ exercise.difficulty }}</span></span>
+            <span class="session-activity-bar">
+              <span
+                class="session-activity-fill"
+                style="width: {% if exercise.difficulty == 'Средне' %}64{% elif exercise.difficulty == 'Чуть сложнее' %}88{% else %}38{% endif %}%;"
+              ></span>
+            </span>
+          </button>
+        {% else %}
+          <p class="muted">Здесь появятся упражнения после первой генерации.</p>
+        {% endfor %}
+      </div>
+    </aside>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', path='js/exercises.js') }}?v={{ asset_version('js/exercises.js') }}" defer></script>
+{% endblock %}

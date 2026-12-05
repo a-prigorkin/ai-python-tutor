@@ -1,0 +1,28 @@
+<div id="mobile-menu" class="mobile-menu" hidden>
+  <div class="container mobile-menu-inner">
+    <a class="mobile-nav-link mobile-nav-card {% if active_page == 'chat' %}mobile-nav-link-active{% endif %}" href="/chat">
+      <span class="mobile-nav-title">Чат</span>
+      <small>Главное пространство</small>
+    </a>
+    <a class="mobile-nav-link mobile-nav-card {% if active_page == 'home' %}mobile-nav-link-active{% endif %}" href="/">
+      <span class="mobile-nav-title">Главная</span>
+      <small>Быстрый обзор продукта</small>
+    </a>
+    <a class="mobile-nav-link mobile-nav-card {% if active_page == 'code' %}mobile-nav-link-active{% endif %}" href="/code">
+      <span class="mobile-nav-title">Код</span>
+      <small>Разбор и локальный runner</small>
+    </a>
+    <a class="mobile-nav-link mobile-nav-card {% if active_page == 'exercises' %}mobile-nav-link-active{% endif %}" href="/exercises">
+      <span class="mobile-nav-title">Упражнения</span>
+      <small>Короткая практика</small>
+    </a>
+    <a class="mobile-nav-link mobile-nav-card {% if active_page == 'progress' %}mobile-nav-link-active{% endif %}" href="/progress">
+      <span class="mobile-nav-title">Прогресс</span>
+      <small>Наглядные метрики</small>
+    </a>
+    <a class="mobile-nav-link mobile-nav-card {% if active_page == 'settings' %}mobile-nav-link-active{% endif %}" href="/settings">
+      <span class="mobile-nav-title">Настройки</span>
+      <small>Профиль и Ollama</small>
+    </a>
+  </div>
+</div>

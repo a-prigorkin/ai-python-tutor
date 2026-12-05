@@ -1,0 +1,49 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/chat">
+      <span class="brand-mark" aria-hidden="true">🐍</span>
+      <span class="brand-copy">
+        <strong>Python Teacher</strong>
+        <small>Локальный AI-наставник</small>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Основная навигация">
+      <a class="nav-link nav-link-rich {% if active_page == 'chat' %}nav-link-active{% endif %}" href="/chat">
+        <span class="nav-link-title">Чат</span>
+        <small>пространство</small>
+      </a>
+      <a class="nav-link nav-link-rich {% if active_page == 'home' %}nav-link-active{% endif %}" href="/">
+        <span class="nav-link-title">Главная</span>
+        <small>обзор</small>
+      </a>
+      <a class="nav-link nav-link-rich {% if active_page == 'code' %}nav-link-active{% endif %}" href="/code">
+        <span class="nav-link-title">Код</span>
+        <small>инструменты</small>
+      </a>
+      <a class="nav-link nav-link-rich {% if active_page == 'exercises' %}nav-link-active{% endif %}" href="/exercises">
+        <span class="nav-link-title">Упражнения</span>
+        <small>практика</small>
+      </a>
+      <a class="nav-link nav-link-rich {% if active_page == 'progress' %}nav-link-active{% endif %}" href="/progress">
+        <span class="nav-link-title">Прогресс</span>
+        <small>метрики</small>
+      </a>
+      <a class="nav-link nav-link-rich {% if active_page == 'settings' %}nav-link-active{% endif %}" href="/settings">
+        <span class="nav-link-title">Настройки</span>
+        <small>локально</small>
+      </a>
+    </nav>
+
+    {% include "components/language_picker.html" %}
+    <button
+      id="mobile-menu-button"
+      class="mobile-menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      Меню
+    </button>
+  </div>
+</header>

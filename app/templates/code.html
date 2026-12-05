@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="container page-header">
+    <div>
+      <span class="eyebrow">Вторичный режим</span>
+      <h1>Расширенная работа с кодом</h1>
+      <p class="page-subtitle">
+        Основной учебный сценарий теперь живёт на <a href="/chat">/chat</a>. Эта страница остаётся как отдельный
+        режим для более спокойного разбора кода.
+      </p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/chat">Открыть unified workspace</a>
+    </div>
+  </section>
+
+  <section class="container code-visual-grid">
+    <div class="code-flow">
+      <div class="workflow-step workflow-step-active">
+        <span class="workflow-step-index">1</span>
+        <div>
+          <strong>Запусти код</strong>
+          <p>Слева проверь пример в локальном Python runner.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">2</span>
+        <div>
+          <strong>Выбери режим</strong>
+          <p>Скажи AI, нужен ли разбор, дебаг или упрощение.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">3</span>
+        <div>
+          <strong>Сравни вывод</strong>
+          <p>Смотри рядом runtime output и ответ учителя.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">4</span>
+        <div>
+          <strong>Вернись в /chat</strong>
+          <p>Если нужен длинный диалог, продолжай в главном workspace.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel code-overview-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Когда полезен этот экран</h2>
+          <p class="panel-subtitle">Отдельный режим для вдумчивого разбора одного фрагмента.</p>
+        </div>
+      </div>
+      <div class="code-overview-stack">
+        <div class="code-overview-card">
+          <strong>Подходит для</strong>
+          <p>одного куска кода, одной ошибки или одной идеи на Python.</p>
+        </div>
+        <div class="code-overview-card">
+          <strong>Сильная сторона</strong>
+          <p>можно держать runner и AI-анализ рядом, без лишнего чата сверху.</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="container code-workbench">
+    <div>
+      {% set lab_source = "code_page" %}
+      {% set lab_session_id = "" %}
+      {% set lab_chat_integration = False %}
+      {% set lab_kicker = "Python lab" %}
+      {% set lab_title = "Локальный интерпретатор" %}
+      {% set lab_subtitle = "Запускай короткие примеры и смотри результат без перехода в отдельный экран." %}
+      {% set lab_session_title = "Code lab" %}
+      {% set lab_editor_id = "code-input" %}
+      {% set lab_rows = 16 %}
+      {% set lab_empty_title = "Пока нет результата" %}
+      {% set lab_empty_description = "Вставь код и нажми «Запустить»." %}
+      {% include "components/python_lab.html" %}
+    </div>
+
+    <div class="stack-column" data-code-assistant-root>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">AI-разбор кода</h2>
+            <p class="panel-subtitle">Дополнительный режим для объяснения, отладки и упрощения.</p>
+          </div>
+        </div>
+
+        <div class="code-tool-grid">
+          <button
+            type="button"
+            class="code-tool-card code-action-button code-tool-card-primary"
+            data-endpoint="/api/code/explain"
+            data-tool-label="Объяснить код"
+            data-tool-short="explain"
+          >
+            <strong>Объяснить код</strong>
+            <p>Коротко раскладывает логику и показывает, что происходит в примере.</p>
+          </button>
+          <button
+            type="button"
+            class="code-tool-card code-action-button"
+            data-endpoint="/api/code/debug"
+            data-tool-label="Найти ошибки"
+            data-tool-short="debug"
+          >
+            <strong>Найти ошибки</strong>
+            <p>Подходит, если код падает, ведёт себя странно или выдаёт не тот результат.</p>
+          </button>
+          <button
+            type="button"
+            class="code-tool-card code-action-button"
+            data-endpoint="/api/code/simplify"
+            data-tool-label="Упростить код"
+            data-tool-short="simplify"
+          >
+            <strong>Упростить код</strong>
+            <p>Ищет, где можно сделать запись короче, чище и понятнее для новичка.</p>
+          </button>
+          <button
+            type="button"
+            class="code-tool-card code-action-button"
+            data-endpoint="/api/code/line-by-line"
+            data-tool-label="Объяснить построчно"
+            data-tool-short="line-by-line"
+          >
+            <strong>Объяснить построчно</strong>
+            <p>Полезно, когда нужно буквально пройти по строкам и ничего не пропустить.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel code-analysis-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">AI-панель</h2>
+            <p class="panel-subtitle">Последний режим, статус разбора и краткая история анализов.</p>
+          </div>
+        </div>
+
+        <div id="code-analysis-summary" class="code-analysis-summary">
+          <article class="code-analysis-card">
+            <span class="metric-label">Последний режим</span>
+            <strong>Ожидание</strong>
+            <p class="muted">Сначала выбери способ разбора</p>
+          </article>
+          <article class="code-analysis-card">
+            <span class="metric-label">Статус</span>
+            <strong>idle</strong>
+            <p class="muted">Пока запросов не было</p>
+          </article>
+          <article class="code-analysis-card">
+            <span class="metric-label">Размер ответа</span>
+            <strong>0</strong>
+            <p class="muted">символов</p>
+          </article>
+        </div>
+
+        <div id="code-analysis-history" class="code-analysis-history">
+          <div class="python-history-empty">
+            <span class="mini-pill">История пуста</span>
+            <p class="muted">После первого AI-разбора здесь появятся короткие записи.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel result-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Ответ AI-учителя</h2>
+            <p class="panel-subtitle">Markdown-ответ появится здесь.</p>
+          </div>
+        </div>
+        <div id="code-result" class="rich-output">
+          {% set title = "Пока нет разбора" %}
+          {% set description = "Вставь код слева и нажми одну из AI-кнопок." %}
+          {% include "components/empty_state.html" %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', path='js/python_lab.js') }}?v={{ asset_version('js/python_lab.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/code.js') }}?v={{ asset_version('js/code.js') }}" defer></script>
+{% endblock %}

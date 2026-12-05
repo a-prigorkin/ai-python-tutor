@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section
+    id="chat-workspace"
+    class="workspace-shell"
+    data-active-session-id="{{ active_session.id }}"
+    data-active-pane="chat"
+    data-active-session-title="{{ active_session.title }}"
+    data-active-session-message-count="{{ active_session.message_count }}"
+  >
+    <header class="workspace-header">
+      <a class="workspace-brand" href="/">
+        <span class="brand-mark" aria-hidden="true">🐍</span>
+        <span class="brand-copy">
+          <strong>Python Teacher</strong>
+        </span>
+      </a>
+
+      <div class="workspace-header-copy">
+        <h1>AI Python Учитель с практикой</h1>
+      </div>
+
+      <div class="workspace-header-actions">
+        {% include "components/language_picker.html" %}
+        <button
+          id="chat-info-button"
+          class="btn btn-secondary"
+          type="button"
+          aria-controls="chat-info-drawer"
+          aria-expanded="false"
+        >
+          Диалоги
+        </button>
+        <a class="btn btn-secondary" href="/settings">Настройки</a>
+        <button id="reset-chat-button" class="btn btn-soft" type="button">Новый диалог</button>
+      </div>
+    </header>
+
+    <div class="workspace-layout">
+      <section class="workspace-pane workspace-pane-chat workspace-pane-active" data-workspace-pane="chat">
+        <div id="chat-messages" class="chat-messages" aria-live="polite">
+          {% if messages %}
+            {% for message in messages %}
+              {% include "components/chat_bubble.html" %}
+            {% endfor %}
+          {% else %}
+            {% include "components/chat_welcome.html" %}
+          {% endif %}
+        </div>
+
+        <div class="sticky-composer workspace-composer">
+          <div id="chat-generation-status" class="generation-status" role="status" aria-live="polite" hidden>
+            <span class="chat-loading-spinner animate-spin" aria-hidden="true"></span>
+            <strong data-generation-label>🤔 Думаю над ответом…</strong>
+          </div>
+          <form id="chat-form" class="composer">
+            <div class="composer-toolbar">
+              <div class="composer-toolbar-copy">
+                <label class="label" for="chat-message">Сообщение</label>
+              </div>
+              <span class="composer-memory-hint" title="Память модели при текущем контексте. ≈ — примерная оценка до загрузки; без ≈ — выделенная память по данным Ollama. Дополнительно нужен запас для системы и браузера.">≈ — оценка памяти</span>
+              <select id="chat-quick-action" name="quick_action" class="input input-select composer-select-inline" aria-label="Режим ответа">
+                <option value="">Обычный ответ</option>
+                <option value="simple">Объяснить проще</option>
+                <option value="example">Добавить пример</option>
+                <option value="hint">Дать намек</option>
+                <option value="exercise">Добавить упражнение</option>
+                <option value="check-code">Проверить код мягко</option>
+              </select>
+            </div>
+
+            <textarea
+              id="chat-message"
+              name="message"
+              class="textarea chat-textarea"
+              rows="2"
+              maxlength="4000"
+              placeholder="Например: объясни, почему этот код выдаёт ошибку"
+              data-autoresize
+              required
+            ></textarea>
+
+            <div class="composer-row">
+              {% set model_picker_id = "chat-model-picker" %}
+              {% set model_picker_compact = True %}
+              {% include "components/model_picker.html" %}
+              <button id="chat-submit-button" class="btn btn-primary" type="submit" data-loading-spinner="true">Отправить</button>
+              <button id="chat-stop-button" class="btn btn-secondary hidden" type="button" hidden>Остановить</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="workspace-pane workspace-pane-code" data-workspace-pane="code">
+        {% set lab_source = "chat_workspace" %}
+        {% set lab_session_id = active_session.id %}
+        {% set lab_chat_integration = True %}
+        {% set lab_title = "Python" %}
+        {% set lab_compact = True %}
+        {% set lab_subtitle = "Вставь код из ответа нейро-учителя, проверь и запусти его" %}
+        {% set lab_session_title = active_session.title %}
+        {% set lab_editor_id = "workspace-python-code" %}
+        {% set lab_rows = 14 %}
+        {% set lab_empty_title = "Код пока не запускался" %}
+        {% set lab_empty_description = "Открой Python-код из ответа модели или вставь свой пример и запусти его." %}
+        {% include "components/python_lab.html" %}
+      </section>
+    </div>
+  </section>
+
+  <div id="chat-info-drawer" class="drawer-backdrop" hidden aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="chat-info-title">
+      <div class="drawer-header">
+        <div>
+          <p class="chat-kicker">История и контекст</p>
+          <h2 id="chat-info-title" class="panel-title">Диалоги</h2>
+        </div>
+        <button id="chat-info-close" class="btn btn-secondary btn-square" type="button">Закрыть</button>
+      </div>
+
+      <div class="drawer-content">
+        <section class="drawer-section">
+          <div class="drawer-section-header">
+            <div>
+              <h3 class="drawer-title">Недавние диалоги</h3>
+              <p class="panel-subtitle">Переключай активную сессию без ухода со страницы.</p>
+            </div>
+          </div>
+
+          <div id="chat-session-list" class="drawer-session-list">
+            {% for session in recent_sessions %}
+              <button
+                class="drawer-session-card {% if session.is_active %}drawer-session-card-active{% endif %}"
+                type="button"
+                data-chat-session-switch="{{ session.id }}"
+              >
+                <span class="drawer-session-meta">
+                  <strong><span data-i18n-skip>{{ session.title }}</span></strong>
+                  {% set activity = session.last_message_at or session.created_at %}
+                  <time datetime="{{ activity.isoformat() }}" data-utc-time="{{ activity.isoformat() }}" data-with-date="true">{{ activity.strftime('%d.%m %H:%M') }} UTC</time>
+                </span>
+                <span class="muted">
+                  {% if session.is_active %}
+                    Активный диалог · {{ session.message_count }} сообщений
+                  {% else %}
+                    {{ session.message_count }} сообщений
+                  {% endif %}
+                </span>
+                <span class="session-activity-bar">
+                  <span
+                    class="session-activity-fill"
+                    style="width: {{ ((session.message_count / max_recent_session_messages) * 100) if max_recent_session_messages else 0 }}%;"
+                  ></span>
+                </span>
+              </button>
+            {% else %}
+              <p class="muted">Пока нет сохранённых диалогов.</p>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <div class="detail-list">
+            <div class="detail-item">
+              <span class="detail-label">Ученик</span>
+              <strong><span data-i18n-skip>{{ settings_data.student_name }}</span></strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Уровень</span>
+              <strong><span data-i18n-skip>{{ settings_data.student_level }}</span></strong>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Цель</span>
+              <p><span data-i18n-skip>{{ settings_data.learning_goal }}</span></p>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Модель Ollama</span>
+              <strong data-i18n-skip id="chat-current-model">{{ settings_data.ollama_model }}</strong>
+            </div>
+          </div>
+          <div class="drawer-actions">
+            <a class="btn btn-secondary drawer-settings-link" href="/settings">Открыть настройки</a>
+            <a class="btn btn-secondary drawer-settings-link" href="/code">Расширенный режим /code</a>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <template id="chat-empty-state-template">
+    {% include "components/chat_welcome.html" %}
+  </template>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', path='js/model_picker.js') }}?v={{ asset_version('js/model_picker.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/python_lab.js') }}?v={{ asset_version('js/python_lab.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/chat_stream.js') }}?v={{ asset_version('js/chat_stream.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/chat.js') }}?v={{ asset_version('js/chat.js') }}" defer></script>
+{% endblock %}

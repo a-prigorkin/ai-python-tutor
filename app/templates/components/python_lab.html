@@ -1,0 +1,71 @@
+<section
+  class="python-lab"
+  data-python-lab
+  data-source="{{ lab_source | default('workspace') }}"
+  data-session-id="{{ lab_session_id | default('') }}"
+  data-session-title="{{ lab_session_title | default('Workspace') }}"
+  data-chat-integration="{{ 'true' if lab_chat_integration else 'false' }}"
+>
+  <header class="python-lab-header">
+    <div>
+      <h2 class="panel-title">{{ lab_title | default('Встроенный интерпретатор Python') }}</h2>
+      {% if not lab_compact | default(false) %}<p class="panel-subtitle">
+        {{ lab_subtitle | default('Вставь код из ответа нейро-учителя, проверь и запусти его') }}
+      </p>{% endif %}
+    </div>
+    {% if lab_compact | default(false) %}
+      <div class="python-lab-toolbar">
+        <button type="button" class="btn btn-primary" data-python-action="run">Запустить</button>
+        <button type="button" class="btn btn-soft" data-python-action="clear">Очистить</button>
+      </div>
+    {% endif %}
+  </header>
+
+  <div class="python-lab-editor-section">
+    <button type="button" class="btn btn-soft" data-python-action="restore" hidden>Восстановить черновик</button>
+    <textarea
+      id="{{ lab_editor_id | default('python-code-input') }}"
+      class="textarea code-textarea python-lab-editor"
+      aria-label="Python-код"
+      rows="{{ lab_rows | default(14) }}"
+      maxlength="12000"
+      aria-describedby="{{ lab_editor_id | default('python-code-input') }}-guide"
+      data-python-editor
+      {% if not lab_compact | default(false) %}data-autoresize{% endif %}
+    >{{ lab_initial_code | default('') }}</textarea>
+    <div class="python-editor-guide" id="{{ lab_editor_id | default('python-code-input') }}-guide" data-python-guide>
+      <span class="welcome-icon" aria-hidden="true">🐍</span>
+      <h3>Здесь можно проверить код учителя</h3>
+      <ol>
+        <li>Получи пример в чате</li>
+        <li>Нажми «В редактор»</li>
+        <li>Нажми «Запустить» и посмотри результат ниже</li>
+      </ol>
+    </div>
+
+    {% if not lab_compact | default(false) %}<div class="python-lab-toolbar">
+      <button type="button" class="btn btn-primary" data-python-action="run">Запустить</button>
+      <button type="button" class="btn btn-soft" data-python-action="clear">Очистить</button>
+    </div>{% endif %}
+  </div>
+
+  <div class="python-lab-output-section">
+    <div class="python-lab-output-header">
+      <div>
+        <h3 class="panel-title">Результат{% if not lab_compact | default(false) %} выполнения{% endif %}</h3>
+        {% if not lab_compact | default(false) %}<p class="panel-subtitle">stdout и stderr появятся ниже после запуска.</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="python-lab-status" data-python-status>
+      <div class="status-box">
+        {% if lab_compact | default(false) %}<p>Вывод появится после запуска кода.</p>{% else %}
+          <strong>Python в отдельном контейнере.</strong>
+          <p>Для запуска нужен Docker и собранный образ worker. Вставь код и нажми «Запустить».</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="python-lab-result" data-python-result></div>
+  </div>
+</section>

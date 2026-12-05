@@ -1,0 +1,18 @@
+<div id="{{ model_picker_id }}" class="model-picker{% if model_picker_compact | default(false) %} model-picker-compact{% endif %}" data-current-model="{{ settings_data.ollama_model }}">
+  <label class="label" for="{{ model_picker_id }}-select">Модель Ollama</label>
+  <div class="model-picker-controls">
+    <select
+      id="{{ model_picker_id }}-select"
+      name="ollama_model"
+      class="input input-select"
+      aria-describedby="{{ model_picker_id }}-status {{ model_picker_id }}-memory"
+      data-model-select
+      disabled
+    >
+      <option value="{{ settings_data.ollama_model }}">{{ settings_data.ollama_model }}</option>
+    </select>
+    <button class="btn btn-secondary" type="button" data-model-refresh aria-label="Обновить список моделей" title="Обновить список моделей и память" disabled>{% if model_picker_compact | default(false) %}↻{% else %}Обновить{% endif %}</button>
+  </div>
+  <p id="{{ model_picker_id }}-status" class="model-picker-status" role="status" data-model-status>Загружаю скачанные модели…</p>
+  <p id="{{ model_picker_id }}-memory" class="model-memory-help">≈ — оценка памяти; без ≈ — в памяти по данным Ollama. Оставь запас для системы и браузера.</p>
+</div>

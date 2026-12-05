@@ -1,0 +1,2 @@
+"""Python Teacher application package."""
+

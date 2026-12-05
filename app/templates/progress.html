@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set completion_rate = ((progress.correct_attempts_count / progress.solution_attempts_count) * 100) if progress.solution_attempts_count else 0 %}
+  {% set run_success_rate = ((progress.successful_code_runs_count / progress.code_runs_count) * 100) if progress.code_runs_count else 0 %}
+  {% set total_activity = progress.messages_count + progress.solution_attempts_count + progress.code_runs_count %}
+  {% set chat_share = ((progress.messages_count / total_activity) * 100) if total_activity else 0 %}
+  {% set exercise_share = ((progress.solution_attempts_count / total_activity) * 100) if total_activity else 0 %}
+  {% set code_share = ((progress.code_runs_count / total_activity) * 100) if total_activity else 0 %}
+
+  <section class="container page-header">
+    <div>
+      <span class="eyebrow">Твой прогресс</span>
+      <h1>Учебная статистика</h1>
+      <p class="page-subtitle">
+        Простая сводка без сложных графиков: сколько диалогов, упражнений и на каком ты условном уровне.
+      </p>
+    </div>
+  </section>
+
+  <section class="container progress-visual-grid">
+    <div class="panel progress-story-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Визуальная сводка</h2>
+          <p class="panel-subtitle">Где сейчас основной учебный ритм: чат, решения задач или запуски кода.</p>
+        </div>
+      </div>
+
+      <div class="progress-balance">
+        <div class="progress-balance-bar" aria-hidden="true">
+          <span class="progress-balance-segment progress-balance-chat" style="width: {{ chat_share }}%;"></span>
+          <span class="progress-balance-segment progress-balance-exercise" style="width: {{ exercise_share }}%;"></span>
+          <span class="progress-balance-segment progress-balance-code" style="width: {{ code_share }}%;"></span>
+        </div>
+        <div class="progress-balance-legend">
+          <span class="progress-legend-item"><i class="progress-legend-dot progress-legend-chat"></i>Чат: {{ progress.messages_count }}</span>
+          <span class="progress-legend-item"><i class="progress-legend-dot progress-legend-exercise"></i>Попытки: {{ progress.solution_attempts_count }}</span>
+          <span class="progress-legend-item"><i class="progress-legend-dot progress-legend-code"></i>Запуски: {{ progress.code_runs_count }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-rings">
+      <article class="panel progress-ring-card">
+        <div class="progress-ring" style="--progress-value: {{ completion_rate }}%;">
+          <strong>{{ completion_rate | round(0, 'floor') | int }}%</strong>
+          <span>решений</span>
+        </div>
+        <div>
+          <h3 class="panel-title">Успешность попыток</h3>
+          <p class="panel-subtitle">Доля правильных попыток среди всех оценённых решений.</p>
+        </div>
+      </article>
+
+      <article class="panel progress-ring-card">
+        <div class="progress-ring progress-ring-code" style="--progress-value: {{ run_success_rate }}%;">
+          <strong>{{ run_success_rate | round(0, 'floor') | int }}%</strong>
+          <span>успеха</span>
+        </div>
+        <div>
+          <h3 class="panel-title">Успех запусков</h3>
+          <p class="panel-subtitle">Как часто локальный Python runner завершает пример без ошибки.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="stats-grid">
+      <article class="metric-card">
+        <span class="metric-label">Сообщения</span>
+        <strong class="metric-value">{{ progress.messages_count }}</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Диалоги</span>
+        <strong class="metric-value">{{ progress.dialogs_count }}</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Упражнения</span>
+        <strong class="metric-value">{{ progress.exercises_count }}</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Решено</span>
+        <strong class="metric-value">{{ progress.completed_exercises_count }}</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Попытки решения</span>
+        <strong class="metric-value">{{ progress.solution_attempts_count }}</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Запуски кода</span>
+        <strong class="metric-value">{{ progress.code_runs_count }}</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Успешные запуски</span>
+        <strong class="metric-value">{{ progress.successful_code_runs_count }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="container two-column">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Текущий уровень</h2>
+          <p class="panel-subtitle">Это простая оценка по активности и выполненным упражнениям.</p>
+        </div>
+      </div>
+      <div class="level-box">
+        <span class="badge badge-level">{{ progress.current_level }}</span>
+        <p>
+          Чем больше коротких вопросов, успешных запусков и завершённых упражнений, тем выше этот
+          условный уровень.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Последние темы</h2>
+          <p class="panel-subtitle">Темы из упражнений и названий диалогов.</p>
+        </div>
+      </div>
+      <div class="topic-cloud">
+        {% for topic in progress.recent_topics %}
+          <span class="topic-tag"><span data-i18n-skip>{{ topic }}</span></span>
+        {% else %}
+          <p class="muted">Темы появятся после первых сообщений и упражнений.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    {% set title = "Как расти быстрее" %}
+    {% set message = "Лучше часто задавать короткие вопросы и делать маленькие упражнения, чем пытаться сразу пройти слишком большую тему за один раз." %}
+    {% set kind = "success" %}
+    {% include "components/alert.html" %}
+  </section>
+{% endblock %}

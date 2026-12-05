@@ -1,0 +1,19 @@
+{% set kind = kind|default('info') %}
+{% set icon = 'i' %}
+{% if kind == 'success' %}
+  {% set icon = 'ok' %}
+{% elif kind == 'error' %}
+  {% set icon = '!' %}
+{% endif %}
+<div class="alert alert-{{ kind }}">
+  <div class="alert-shell">
+    <div class="alert-icon" aria-hidden="true">{{ icon }}</div>
+    <div class="alert-copy">
+      <p class="alert-title">{{ title|default('Сообщение') }}</p>
+      <p class="alert-text">{{ message }}</p>
+    </div>
+  </div>
+  <div class="alert-meter" aria-hidden="true">
+    <span class="alert-meter-fill alert-meter-fill-{{ kind }}"></span>
+  </div>
+</div>

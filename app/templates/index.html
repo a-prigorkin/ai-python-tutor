@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="container hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Локальный AI-наставник по Python</span>
+        <h1>Python Teacher</h1>
+        <p class="hero-text">
+          Спокойный учебный помощник для тех, кто начинает с нуля. Главный сценарий теперь собран
+          в одном пространстве: чат с моделью слева и встроенный интерпретатор справа.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/chat">Начать обучение</a>
+          <a class="btn btn-secondary" href="/settings">Проверить настройки</a>
+        </div>
+        <div class="feature-strip">
+          <span class="mini-pill">Три языка</span>
+          <span class="mini-pill">Локально через Ollama</span>
+          <span class="mini-pill">Chat + Code на одном экране</span>
+        </div>
+      </div>
+
+      <div class="workspace-showcase">
+        <div class="hero-card-top">
+          <span class="status-dot"></span>
+          <span>/chat: чат + интерпретатор</span>
+        </div>
+        <div class="workspace-showcase-grid">
+          <div class="workspace-showcase-pane workspace-showcase-chat">
+            <div class="workspace-showcase-head">
+              <strong>Чат</strong>
+              <span class="muted">Ollama</span>
+            </div>
+            <div class="lesson-preview">
+              <p class="bubble-preview bubble-preview-user">Почему код падает с ошибкой?</p>
+              <div class="bubble-preview bubble-preview-assistant">
+                <p>Скорее всего не хватает двоеточия после `for`.</p>
+                <pre><code>for i in range(3):
+    print(i)</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="workspace-showcase-pane workspace-showcase-code">
+            <div class="workspace-showcase-head">
+              <strong>Интерпретатор</strong>
+              <span class="muted">local runner</span>
+            </div>
+            <div class="workspace-code-preview">
+              <pre><code>for i in range(3):
+    print(i)</code></pre>
+              <div class="workspace-run-preview">
+                <p>0
+1
+2</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-heading">
+      <h2>Как выглядит учебный цикл</h2>
+      <p>Не отдельные экраны, а один понятный поток работы.</p>
+    </div>
+    <div class="home-workflow">
+      <div class="workflow-step workflow-step-active">
+        <span class="workflow-step-index">1</span>
+        <div>
+          <strong>Спросить</strong>
+          <p>Открываешь `/chat` и задаёшь вопрос обычными словами.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">2</span>
+        <div>
+          <strong>Получить код</strong>
+          <p>Модель отвечает и показывает короткий пример на Python.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">3</span>
+        <div>
+          <strong>Проверить рядом</strong>
+          <p>Код сразу проверяешь справа без перехода на другую страницу.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <span class="workflow-step-index">4</span>
+        <div>
+          <strong>Разобрать результат</strong>
+          <p>Если есть ошибка, тут же возвращаешь её в чат и продолжаешь разбор.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="section-heading">
+      <h2>Что умеет приложение</h2>
+      <p>Фокус на маленьких понятных шагах, а не на перегрузе терминами.</p>
+    </div>
+    <div class="card-grid">
+      <article class="card">
+        <h3>Объясняет основы</h3>
+        <p>Можно спросить про переменные, циклы, функции и получить ответ простым языком.</p>
+      </article>
+      <article class="card">
+        <h3>Разбирает ошибки</h3>
+        <p>Код можно сразу запустить рядом с чатом и получить мягкий разбор: что случилось и как исправить.</p>
+      </article>
+      <article class="card">
+        <h3>Дает упражнения</h3>
+        <p>Генерирует короткие задачи по теме и проверяет решение без перезагрузки страницы.</p>
+      </article>
+      <article class="card">
+        <h3>Хранит прогресс</h3>
+        <p>Сохраняет диалоги, упражнения и базовую статистику в SQLite на локальной машине.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="container section">
+    {% set title = "Почему это удобно новичку" %}
+    {% set message = "AI-учитель отвечает на выбранном языке, не давит, не уходит в сложные детали слишком рано и после объяснения предлагает маленький следующий шаг." %}
+    {% set kind = "info" %}
+    {% include "components/alert.html" %}
+  </section>
+
+  <section class="container section">
+    <div class="section-heading">
+      <h2>Как начать</h2>
+      <p>Три коротких шага, чтобы быстро получить рабочее локальное приложение.</p>
+    </div>
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-number">1</span>
+        <h3>Запусти Ollama</h3>
+        <p>Убедись, что работает `ollama serve` и загружена модель `qwen3-coder:30b`.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">2</span>
+        <h3>Открой настройки</h3>
+        <p>Проверь URL Ollama, имя ученика и уровень. Можно включить very simple mode.</p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">3</span>
+        <h3>Перейди в чат</h3>
+        <p>Начни с вопроса вроде: «Что такое print в Python?» или «Проверь мой код».</p>
+      </article>
+    </div>
+  </section>
+{% endblock %}

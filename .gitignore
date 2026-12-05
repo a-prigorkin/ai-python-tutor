@@ -1,0 +1,57 @@
+# Local configuration: only the neutral example belongs in source control.
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Personal application data, including SQLite journals and migration backups.
+*.db
+*.db-*
+*.db.*
+*.sqlite
+*.sqlite-*
+*.sqlite.*
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.backups/
+*.log
+
+# Generated evidence and private working material.
+/reports/
+/scripts/benchmark_cases.py
+/scripts/benchmark_ollama.py
+/code_reviews/
+/portfolio/
+/.build/
+/release/
+/dist/
+*.webm
+*.mp4
+*.mov
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Environments, dependencies, caches and editor/system files.
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+.DS_Store
+._*
+__MACOSX/
+.idea/
+.vscode/
