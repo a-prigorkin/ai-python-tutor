@@ -6,6 +6,11 @@ AI Python Tutor runs on your own computer and helps teenagers learn to write Pyt
 
 For lessons, you need a Mac with an Apple M-series chip and a browser. You need an internet connection to download the software, Docker image, and large language model (LLM) the first time. Once those downloads are complete, the tutor works offline.
 
+## How does AI Tutor work?
+Student asks the tutor a question, receives a sample program, runs the code, and experiments with the results on their own:
+
+https://github.com/user-attachments/assets/3da617ac-6eff-4613-8467-a4c2d322f1e4
+
 ## Why Python?
 
 **Python has dozens of uses, from automating everyday tasks to developing new technologies.**
